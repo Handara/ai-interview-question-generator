@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Interview Question Generator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/htmx.org@2.0.4/dist/htmx.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.8/dist/cdn.min.js"></script>
+    <style>
+        [x-cloak] { display: none !important; }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(12px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+        .card-animate {
+            opacity: 0;
+            animation: fadeUp 0.4s ease forwards;
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-900 antialiased">
+    <div
+        class="max-w-2xl mx-auto px-4 py-16"
+        x-data="{ loading: false }"
+        x-init="
+            $el.addEventListener('htmx:beforeRequest', () => loading = true);
+            $el.addEventListener('htmx:afterRequest',  () => loading = false);
+        "
+    >
+
+        <header class="mb-10 text-center">
+            <h1 class="text-3xl font-bold tracking-tight">Interview Question Generator</h1>
+            <p class="mt-2 text-sm text-slate-500">Enter a job title to get 3 tailored interview questions</p>
+        </header>
+
+        <form
+                hx-post="/generate"
+                hx-target="#results"
+                hx-swap="innerHTML"
+                hx-disabled-elt="input, button[type=submit]"
+                class="flex gap-2"
+            >
+                <input
+                    type="text"
+                    name="job_title"
+                    placeholder="e.g. Senior Software Engineer"
+                    required
+                    class="flex-1 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm shadow-sm placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 disabled:opacity-50 transition"
+                />
+                <button
+                    type="submit"
+                    class="rounded-lg bg-indigo-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 disabled:opacity-60 disabled:cursor-not-allowed transition-colors"
+                >
+                    <span x-show="!loading">Generate</span>
+                    <span x-show="loading" x-cloak class="flex items-center gap-2">
+                        <svg class="animate-spin h-4 w-4" fill="none" viewBox="0 0 24 24">
+                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
+                            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>
+                        </svg>
+                        Generating…
+                    </span>
+                </button>
+            </form>
+
+        <div id="results" class="mt-8 space-y-4"></div>
+
+        <div id="history-list" class="mt-12">
+            {% if history %}
+            <p class="mb-3 text-xs font-semibold uppercase tracking-widest text-slate-400">Recent</p>
+            <div class="flex flex-wrap gap-2">
+                {% for item in history %}
+                <button
+                    hx-post="/generate"
+                    hx-target="#results"
+                    hx-swap="innerHTML"
+                    hx-vals='{"job_title": {{ item.job_title | tojson }}}'
+                    class="rounded-full border border-slate-200 bg-white px-4 py-1.5 text-xs text-slate-600 hover:border-indigo-400 hover:text-indigo-600 transition-colors"
+                >
+                    {{ item.job_title }}
+                </button>
+                {% endfor %}
+            </div>
+            {% endif %}
+        </div>
+
+    </div>
+</body>
+</html>

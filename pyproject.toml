@@ -1,0 +1,19 @@
+[project]
+name = "ai-interview-question-generator"
+version = "0.1.0"
+description = ""
+authors = [
+    {name = "handara"}
+]
+requires-python = ">=3.14"
+dependencies = [
+    "fastapi[standard] (>=0.136.1,<0.137.0)",
+    "pydantic-ai-slim[google] (>=1.97.0,<2.0.0)",
+    "itsdangerous (>=2.2.0,<3.0.0)",
+    "python-dotenv (>=1.0.0,<2.0.0)",
+]
+
+
+[build-system]
+requires = ["poetry-core>=2.0.0,<3.0.0"]
+build-backend = "poetry.core.masonry.api"
