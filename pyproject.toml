@@ -5,7 +5,7 @@ description = ""
 authors = [
     {name = "handara"}
 ]
-requires-python = ">=3.14"
+requires-python = ">=3.13"
 dependencies = [
     "fastapi[standard] (>=0.136.1,<0.137.0)",
     "pydantic-ai-slim[google] (>=1.97.0,<2.0.0)",
